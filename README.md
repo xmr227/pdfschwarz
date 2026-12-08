@@ -21,8 +21,14 @@ Doppelklick auf **`start.bat`** (oder `py -3 pdfschwaerzen.py`).
 
 1. **PDF öffnen** – das Dokument wird angezeigt (Pfeiltasten oder „< Seite"/„Seite >"
    zum Blättern, +/−/„Einpassen" für die Ansichtsgröße).
-2. Mit der Maus ein Rechteck über den Text ziehen → schwarzer Block. Wiederholen für
-   jede Schwärzung. „Block rückgängig" (Strg+Z) bzw. „Seite säubern" korrigieren.
+2. Mit der Maus ein Rechteck über den Text ziehen → Block in der oben gewählten Farbe.
+   Wiederholen für jede Schwärzung. „Block rückgängig" (Strg+Z) bzw. „Seite säubern"
+   korrigieren.
+
+   **Farbwahl:** *Schwarz* überdeckt sichtbar (klassische Schwärzung). *Weiß* eignet
+   sich, um Inhalte auf weißem Hintergrund **unsichtbar zu entfernen** – auch hier wird
+   der Text samt Bildinhalt komplett aus der Seite gebannt, es bleibt nur eine weiße
+   Fläche.
 3. **Schwärzen & Speichern** – speichert eine neue Datei `…_geschwaerzt.pdf` im
    gewählten Ordner.
 4. **Schwärzen & Drucken** – speichert die Datei und schickt sie direkt an den im

@@ -6,6 +6,7 @@ import pymupdf as fitz
 
 DPI = 200
 BLACK = (0, 0, 0)
+WHITE = (1, 1, 1)
 
 
 def redact_and_flatten(src_bytes, rects_by_page, dpi=DPI):
@@ -14,8 +15,12 @@ def redact_and_flatten(src_bytes, rects_by_page, dpi=DPI):
         if pno >= doc.page_count or not rects:
             continue
         page = doc[pno]
-        for r in rects:
-            page.add_redact_annot(fitz.Rect(r), fill=BLACK, text_color=BLACK)
+        for item in rects:
+            if isinstance(item, fitz.Rect):
+                rect, color = item, BLACK
+            else:
+                rect, color = item
+            page.add_redact_annot(fitz.Rect(rect), fill=color, text_color=color)
         page.apply_redactions()
     out = fitz.open()
     mat = fitz.Matrix(dpi / 72.0, dpi / 72.0)

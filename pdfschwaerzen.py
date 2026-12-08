@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 import pymupdf as fitz
-from redact import DPI, list_printers, redact_and_flatten, send_to_printer
+from redact import BLACK, DPI, WHITE, list_printers, redact_and_flatten, send_to_printer
 
 MIN_RECT_PIXELS = 3
 
@@ -56,10 +56,18 @@ class RedactorApp:
         self.photo = None
         self.draw_start = None
         self.preview_id = None
+        self.color_var = tk.StringVar(value="Schwarz")
 
         toolbar = ttk.Frame(root, padding=6)
         toolbar.pack(side=tk.TOP, fill=tk.X)
         ttk.Button(toolbar, text="PDF öffnen", command=self.open_pdf).pack(side=tk.LEFT, padx=2)
+        ttk.Label(toolbar, text="Farbe:").pack(side=tk.LEFT, padx=(12, 2))
+        ttk.Radiobutton(
+            toolbar, text="Schwarz", value="Schwarz", variable=self.color_var
+        ).pack(side=tk.LEFT, padx=2)
+        ttk.Radiobutton(
+            toolbar, text="Weiß (Inhalt entfernen)", value="Weiß", variable=self.color_var
+        ).pack(side=tk.LEFT, padx=2)
         ttk.Button(toolbar, text="< Seite", command=lambda: self.change_page(-1)).pack(
             side=tk.LEFT, padx=2
         )
@@ -171,6 +179,9 @@ class RedactorApp:
             return
         self.draw_start = self.canvas_to_pdf(event.x, event.y)
 
+    def current_color(self):
+        return WHITE if self.color_var.get() == "Weiß" else BLACK
+
     def on_drag(self, event):
         if not self.draw_start:
             return
@@ -179,9 +190,12 @@ class RedactorApp:
         )
         if self.preview_id:
             self.canvas.delete(self.preview_id)
+        color = self.current_color()
         self.preview_id = self.canvas.create_rectangle(
             x0, y0, self.canvas.canvasx(event.x), self.canvas.canvasy(event.y),
-            outline="black", fill="black", stipple="gray50", width=1,
+            outline="gray40" if color == WHITE else "black",
+            fill="white" if color == WHITE else "black",
+            stipple="gray50", width=1,
         )
 
     def on_release(self, event):
@@ -196,19 +210,19 @@ class RedactorApp:
         rect = fitz.Rect(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1))
         if rect.width * self.zoom < MIN_RECT_PIXELS or rect.height * self.zoom < MIN_RECT_PIXELS:
             return
-        self.rects.setdefault(self.page_no, []).append(rect)
+        self.rects.setdefault(self.page_no, []).append((rect, self.current_color()))
         self.draw_rects()
 
     def draw_rects(self):
         self.canvas.delete("rect")
-        for rect in self.rects.get(self.page_no, []):
+        for rect, color in self.rects.get(self.page_no, []):
             self.canvas.create_rectangle(
                 rect.x0 * self.zoom,
                 rect.y0 * self.zoom,
                 rect.x1 * self.zoom,
                 rect.y1 * self.zoom,
-                outline="black",
-                fill="black",
+                outline="gray40" if color == WHITE else "black",
+                fill="white" if color == WHITE else "black",
                 tags="rect",
             )
 
@@ -228,7 +242,7 @@ class RedactorApp:
             text=(
                 f"{os.path.basename(self.path)}  |  Seite {self.page_no + 1} von "
                 f"{self.doc.page_count}  |  Blöcke auf dieser Seite: {blocks}  |  "
-                "Mit der Maus schwarze Blöcke aufziehen, Strg+Z = rückgängig"
+                "Blöcke aufziehen (Farbe oben wählbar), Strg+Z = rückgängig"
             )
         )
 
@@ -249,7 +263,7 @@ class RedactorApp:
             return
         total = sum(len(v) for v in self.rects.values())
         if total == 0:
-            messagebox.showwarning("Hinweis", "Es wurden noch keine schwarzen Blöcke gezogen.")
+            messagebox.showwarning("Hinweis", "Es wurden noch keine Blöcke gezogen.")
             return
         if then_print:
             printers = list_printers()
